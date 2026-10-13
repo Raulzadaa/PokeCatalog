@@ -1,0 +1,197 @@
+/* ==========================================================================
+   PokeCatalog — Tailwind v4 theme
+   Valores estimados a partir dos PDFs de design (desktop + mobile).
+   Uso: importe este arquivo no CSS principal do frontend
+        (ex.: frontend/src/index.css)
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap");
+@import "tailwindcss";
+
+@theme {
+  /* ---------- Cores: superfícies escuras (auth, sidebar, header mobile) ---------- */
+  --color-midnight: #0d1430;      /* fundo do painel de login / splash */
+  --color-navy: #101a37;          /* sidebar, header mobile */
+  --color-dusk: #18213f;          /* topo do gradiente do painel de formulário */
+
+  /* ---------- Cores: superfícies claras (app) ---------- */
+  --color-cloud: #f1f4f9;         /* fundo da área de conteúdo */
+  --color-line: #e3e8f0;          /* bordas de cards, divisores */
+  --color-chip-bg: #e9edf5;       /* círculo "+" de slot vazio, fundos neutros */
+  --color-paper: #ffffff;         /* cards, inputs, botão branco */
+
+  /* ---------- Cores: texto ---------- */
+  --color-ink: #111a33;           /* títulos e texto forte sobre fundo claro */
+  --color-steel: #6b7490;         /* texto secundário sobre fundo claro */
+  --color-haze: #a8b0c8;          /* texto secundário sobre fundo escuro */
+  --color-frost: #c9d0e0;         /* itens de nav inativos sobre fundo escuro */
+  --color-placeholder: #8a93a8;   /* placeholder de inputs */
+
+  /* ---------- Cores: marca / ação ---------- */
+  --color-poke-red: #d9172f;      /* ação primária, item ativo, borda de seleção */
+  --color-poke-red-deep: #c4122a; /* início do gradiente do botão */
+  --color-poke-red-light: #e5334a;/* links, fim do gradiente, logo "Catalog" */
+
+  /* ---------- Cores: estado ---------- */
+  --color-success: #2f9e4a;       /* badge "Catálogo ativo" */
+
+  /* ---------- Cores: tipos de Pokémon (extraídas do PNG de ícones) ---------- */
+  --color-type-bug: #90c12c;
+  --color-type-grass: #63bb5b;
+  --color-type-fairy: #ee90e6;
+  --color-type-normal: #9099a1;
+  --color-type-dragon: #0a6dc4;
+  --color-type-psychic: #f97176;
+  --color-type-ghost: #5269ac;
+  --color-type-ground: #d97746;
+  --color-type-steel: #5a8ea1;
+  --color-type-fire: #ff9d55;
+  --color-type-flying: #89aae3;
+  --color-type-ice: #73cec0;
+  --color-type-electric: #f3d23b;
+  --color-type-rock: #c5b78c;
+  --color-type-dark: #5a5465;
+  --color-type-water: #4d90d5;
+  --color-type-fighting: #ce416b;
+  --color-type-poison: #b567ce;
+
+  /* ---------- Tipografia ---------- */
+  --font-sans: "Lato", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+
+  --text-caption: 0.8125rem;           /* 13px */
+  --text-caption--line-height: 1.3;
+  --text-body-sm: 0.875rem;            /* 14px */
+  --text-body-sm--line-height: 1.5;
+  --text-body: 1rem;                   /* 16px */
+  --text-body--line-height: 1.5;
+  --text-body-lg: 1.125rem;            /* 18px */
+  --text-body-lg--line-height: 1.5;
+  --text-subheading: 1.375rem;         /* 22px */
+  --text-subheading--line-height: 1.3;
+  --text-heading-sm: 1.75rem;          /* 28px */
+  --text-heading-sm--line-height: 1.2;
+  --text-heading: 2rem;                /* 32px */
+  --text-heading--line-height: 1.2;
+
+  /* ---------- Espaçamento (base 4px) ---------- */
+  --spacing: 0.25rem;
+
+  /* ---------- Raios ---------- */
+  --radius-chip: 9999px;   /* chips, pills de filtro */
+  --radius-button: 0.625rem; /* 10px */
+  --radius-input: 0.75rem;   /* 12px */
+  --radius-nav: 0.75rem;     /* 12px — item de menu */
+  --radius-card: 1rem;       /* 16px */
+  --radius-sheet: 1.5rem;    /* 24px — topo do conteúdo no mobile */
+
+  /* ---------- Sombras ---------- */
+  --shadow-card: 0 1px 2px rgb(17 26 51 / 0.04);
+  --shadow-glow-red: 0 8px 20px rgb(217 23 47 / 0.35);
+  --shadow-glow-red-sm: 0 4px 12px rgb(217 23 47 / 0.3);
+
+  /* ---------- Breakpoints ---------- */
+  --breakpoint-sm: 40rem;   /* 640px */
+  --breakpoint-md: 48rem;   /* 768px — a partir daqui: sidebar no lugar da tab bar */
+  --breakpoint-lg: 64rem;   /* 1024px */
+  --breakpoint-xl: 80rem;   /* 1280px */
+}
+
+:root {
+  --sidebar-width: 17.5rem; /* 280px */
+  --gradient-primary: linear-gradient(90deg, #c4122a 0%, #e5334a 100%);
+  --gradient-auth-panel: linear-gradient(135deg, #18213f 0%, #0d1430 100%);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-cloud);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* ==========================================================================
+   Componentes base (atalhos opcionais — tudo também pode ser feito só com
+   utilitários do Tailwind)
+   ========================================================================== */
+@layer components {
+  /* Botão primário: gradiente vermelho com brilho */
+  .btn-primary {
+    @apply inline-flex h-14 w-full items-center justify-center gap-2 rounded-button
+      px-6 text-body font-bold text-paper shadow-glow-red transition
+      hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-poke-red-light disabled:opacity-60;
+    background-image: var(--gradient-primary);
+  }
+
+  /* Botão branco (Google, Criar conta, Ver catálogo, Anterior, Favoritar) */
+  .btn-secondary {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-button border
+      border-line bg-paper px-5 text-body-sm font-bold text-ink transition
+      hover:bg-cloud focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-poke-red-light;
+  }
+
+  /* Input branco com ícone à esquerda */
+  .input-field {
+    @apply h-14 w-full rounded-input bg-paper px-4 text-body text-ink
+      placeholder:text-placeholder focus:outline-2 focus:outline-poke-red-light;
+  }
+
+  /* Card branco */
+  .card {
+    @apply rounded-card border border-line bg-paper p-6 shadow-card;
+  }
+
+  /* Card selecionável (escolha de jogo) */
+  .card-selected {
+    @apply border-2 border-poke-red;
+  }
+
+  /* Chip de tipo — use data-type com o slug da PokeAPI (ex.: data-type="fire").
+     Texto escuro por padrão (contraste); branco só nos tipos escuros. */
+  .type-chip {
+    @apply inline-flex h-8 items-center rounded-chip px-4 text-body-sm font-bold;
+    background-color: var(--chip-bg, var(--color-steel));
+    color: var(--chip-fg, var(--color-ink));
+  }
+  .type-chip[data-type="bug"]      { --chip-bg: var(--color-type-bug); }
+  .type-chip[data-type="grass"]    { --chip-bg: var(--color-type-grass); }
+  .type-chip[data-type="fairy"]    { --chip-bg: var(--color-type-fairy); }
+  .type-chip[data-type="normal"]   { --chip-bg: var(--color-type-normal); }
+  .type-chip[data-type="dragon"]   { --chip-bg: var(--color-type-dragon);   --chip-fg: var(--color-paper); }
+  .type-chip[data-type="psychic"]  { --chip-bg: var(--color-type-psychic); }
+  .type-chip[data-type="ghost"]    { --chip-bg: var(--color-type-ghost);    --chip-fg: var(--color-paper); }
+  .type-chip[data-type="ground"]   { --chip-bg: var(--color-type-ground); }
+  .type-chip[data-type="steel"]    { --chip-bg: var(--color-type-steel); }
+  .type-chip[data-type="fire"]     { --chip-bg: var(--color-type-fire); }
+  .type-chip[data-type="flying"]   { --chip-bg: var(--color-type-flying); }
+  .type-chip[data-type="ice"]      { --chip-bg: var(--color-type-ice); }
+  .type-chip[data-type="electric"] { --chip-bg: var(--color-type-electric); }
+  .type-chip[data-type="rock"]     { --chip-bg: var(--color-type-rock); }
+  .type-chip[data-type="dark"]     { --chip-bg: var(--color-type-dark);     --chip-fg: var(--color-paper); }
+  .type-chip[data-type="water"]    { --chip-bg: var(--color-type-water); }
+  .type-chip[data-type="fighting"] { --chip-bg: var(--color-type-fighting); --chip-fg: var(--color-paper); }
+  .type-chip[data-type="poison"]   { --chip-bg: var(--color-type-poison); }
+
+  /* Pill de filtro (Todos, Fogo, Planta...) */
+  .filter-pill {
+    @apply inline-flex h-10 items-center rounded-chip border border-line bg-paper
+      px-5 text-body-sm font-bold text-ink;
+  }
+  .filter-pill[aria-pressed="true"] {
+    @apply border-poke-red bg-poke-red text-paper;
+  }
+
+  /* Item de navegação da sidebar */
+  .nav-item {
+    @apply flex h-14 items-center gap-3 rounded-nav px-4 text-body text-frost
+      transition hover:bg-white/5;
+  }
+  .nav-item[aria-current="page"] {
+    @apply font-bold text-paper shadow-glow-red-sm;
+    background-image: var(--gradient-primary);
+  }
+}
