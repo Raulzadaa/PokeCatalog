@@ -1,6 +1,6 @@
 # PokeCatalog
 
-<video src="frontend/src/assets/videos/pokecatalog-logo-sting.mp4" autoplay loop muted playsinline width="100%">
+<video src="https://github.com/user-attachments/assets/5d8d20fb-f172-4dfe-89e1-04ebbae87d0b" autoplay loop muted playsinline width="100%">
   Seu navegador não suporta a reprodução de vídeos.
 </video>
 
