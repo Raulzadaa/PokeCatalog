@@ -1,5 +1,9 @@
 # PokeCatalog
 
+<video src="frontend/src/assets/videos/pokecatalog-logo-sting.mp4" autoplay loop muted playsinline width="100%">
+  Seu navegador não suporta a reprodução de vídeos.
+</video>
+
 ## 📌 Visão Geral
 
 O **pokeCatalog** é uma **aplicação web** de apoio para jogadores que estão iniciando uma *run* em qualquer jogo da franquia Pokémon. O objetivo principal é **facilitar a montagem de times**, integrando dados da [PokeAPI](https://pokeapi.co/) e filtrando essas informações de acordo com o **jogo específico** que o usuário está jogando.
