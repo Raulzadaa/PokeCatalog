@@ -1,8 +1,6 @@
 # PokeCatalog
 
-<video src="https://github.com/user-attachments/assets/5d8d20fb-f172-4dfe-89e1-04ebbae87d0b" autoplay loop muted playsinline width="100%">
-  Seu navegador não suporta a reprodução de vídeos.
-</video>
+<img width="1280" height="720" alt="pokecatalog-logo-sting-ezgif com-video-to-gif-converter" src="https://github.com/user-attachments/assets/0087e0de-9fe6-4306-96f7-e7fb0923a4e4" />
 
 ## 📌 Visão Geral
 
