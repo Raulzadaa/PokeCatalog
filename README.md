@@ -132,6 +132,19 @@ O banco SQLite será criado automaticamente em `backend/db/pokecatalog.sqlite3` 
 
 A entrada principal do backend é `backend/src/app.py`. A API da PokeAPI, autenticação, banco e rotas das páginas estão centralizadas nessa aplicação.
 
+## ☁️ Deploy na Vercel
+
+O projeto já inclui `vercel.json` e o entrypoint serverless em `api/index.py`.
+
+1. Faça o push do projeto para GitHub, GitLab ou Bitbucket.
+2. Importe o repositório na Vercel.
+3. Mantenha o diretório raiz do projeto como raiz do build.
+4. Faça o deploy; não é necessário configurar um comando de build separado.
+
+A aplicação usa SQLite por padrão. Na Vercel, o banco é armazenado em `/tmp/pokecatalog.sqlite3` por instância serverless. Esse armazenamento é temporário e pode ser perdido entre deploys, reinícios ou instâncias. Para contas e times persistentes em produção, configure um banco externo (por exemplo Neon/Postgres ou Turso) e adapte `backend/src/database.py` para essa conexão.
+
+Opcionalmente, a variável `POKECATALOG_DB_PATH` pode apontar para outro caminho SQLite disponível ao ambiente; em ambientes normais, o projeto continua usando `backend/db/pokecatalog.sqlite3`.
+
 ## 📁 Estrutura ativa
 
 ```text

@@ -1,4 +1,5 @@
 import sys
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -281,7 +282,7 @@ def cadastrar(payload: RegisterPayload, response: Response):
     finally:
         connection.close()
     token = create_session(user_id)
-    response.set_cookie("pokecatalog_session", token, httponly=True, samesite="lax", max_age=604800)
+    response.set_cookie("pokecatalog_session", token, httponly=True, secure=bool(os.getenv("VERCEL")), samesite="lax", max_age=604800)
     return {"ok": True, "usuario": payload.username.strip(), "email": payload.email.strip()}
 
 
@@ -298,7 +299,7 @@ def login_sqlite(payload: LoginPayload, response: Response):
     if not user or not verify_password(payload.password, user["senha_hash"]):
         raise HTTPException(401, "Usuário ou senha inválidos")
     token = create_session(user["id"])
-    response.set_cookie("pokecatalog_session", token, httponly=True, samesite="lax", max_age=604800)
+    response.set_cookie("pokecatalog_session", token, httponly=True, secure=bool(os.getenv("VERCEL")), samesite="lax", max_age=604800)
     return {"ok": True, "usuario": user["nome_usuario"], "email": user["email"]}
 
 
@@ -623,6 +624,9 @@ def aquecer():
 @app.on_event("startup")
 def startup():
     init_db()
+    if os.getenv("VERCEL"):
+        estado.update(pronto=True, erro=False, etapa="Pronto")
+        return
     threading.Thread(target=aquecer, daemon=True).start()
 
 @app.get("/status")

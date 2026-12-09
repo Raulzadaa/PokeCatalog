@@ -1,0 +1,10 @@
+.git
+.gitignore
+.pokevenv
+__pycache__
+*.pyc
+.pytest_cache
+backend/db/pokecatalog.sqlite3
+*.mp4
+*.pdf
+frontend/src/pages/_archive

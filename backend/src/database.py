@@ -1,16 +1,18 @@
 import hashlib
 import hmac
+import os
 import secrets
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[1]
-DB_PATH = BASE_DIR / "db" / "pokecatalog.sqlite3"
+DB_PATH = Path(os.getenv("POKECATALOG_DB_PATH", "/tmp/pokecatalog.sqlite3" if os.getenv("VERCEL") else str(BASE_DIR / "db" / "pokecatalog.sqlite3")))
 SCHEMA_PATH = BASE_DIR / "db" / "schema.sql"
 
 
 def get_db():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
