@@ -699,16 +699,49 @@
     <div class="auth-box">
       <h1 class="auth-title">Criar conta</h1>
       <p class="auth-subtitle">Preencha os dados para começar</p>
-      <form class="auth-form">
-        <input class="auth-input" style="padding:0 16px;" type="text" placeholder="Nome de usuário" />
-        <input class="auth-input" style="padding:0 16px;" type="email" placeholder="E-mail" />
-        <input class="auth-input" style="padding:0 16px;" type="password" placeholder="Senha" />
-        <input class="auth-input" style="padding:0 16px;" type="password" placeholder="Confirmar senha" />
+      <form class="auth-form" id="create-form">
+        <input class="auth-input" id="create-user" style="padding:0 16px;" type="text" placeholder="Nome de usuário" />
+        <input class="auth-input" id="create-email" style="padding:0 16px;" type="email" placeholder="E-mail" />
+        <input class="auth-input" id="create-password" style="padding:0 16px;" type="password" placeholder="Senha" />
+        <input class="auth-input" id="create-password-confirm" style="padding:0 16px;" type="password" placeholder="Confirmar senha" />
         <button class="btn-primary" type="submit">Criar conta →</button>
       </form>
       <p class="auth-footer">Já tem uma conta? <a class="link-crimson" href="01-entrar.html">Entrar</a></p>
     </div>
   </div>
 </div>
+<script>
+  const SESSION_KEY = 'pokecatalog.session';
+
+  async function api(path, { method = 'GET', body } = {}) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch('http://localhost:3000' + path, opts);
+    if (!res.ok) {
+      let msg = 'Erro desconhecido';
+      try { msg = (await res.json()).error || msg; } catch {}
+      throw new Error(msg);
+    }
+    return res.json();
+  }
+
+  document.getElementById('create-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const password = document.getElementById('create-password').value;
+    const confirm = document.getElementById('create-password-confirm').value;
+    if (password !== confirm) return alert('As senhas não coincidem.');
+    const username = document.getElementById('create-user').value.trim();
+    const email = document.getElementById('create-email').value.trim();
+    try {
+      await api('/auth/register', { method: 'POST', body: { username, email, password } });
+      sessionStorage.setItem(SESSION_KEY, 'active');
+      sessionStorage.setItem('pokecatalog.username', username);
+      localStorage.setItem('pokecatalog.user', JSON.stringify({ username, email }));
+      location.href = '03-escolha-seu-jogo.html';
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+</script>
 </body>
 </html>

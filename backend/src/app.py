@@ -1,5 +1,12 @@
-from fastapi import FastAPI, HTTPException, APIRouter, Request
-from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND_ROOT / "src"))
+
+from fastapi import FastAPI, HTTPException, APIRouter, Request, Cookie
+from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
@@ -8,16 +15,18 @@ from concurrent.futures import ThreadPoolExecutor
 from fastapi.staticfiles import StaticFiles
 
 import threading
-
 import requests
+import sqlite3
 from typing import List
+
+from database import init_db, get_db, hash_password, verify_password, create_session, get_user_by_session, delete_session
 
 router = APIRouter()
 
 app = FastAPI()
 app.include_router(router) 
 
-templates = Jinja2Templates(directory="frontend/src/pages")
+templates = Jinja2Templates(directory=str(PROJECT_ROOT / "frontend" / "src" / "pages"))
 
 BASE = "https://pokeapi.co/api/v2"
 http = requests.Session()
@@ -31,13 +40,34 @@ class LoginPayload(BaseModel):
     password: str
 
 
+class RegisterPayload(BaseModel):
+    username: str
+    email: str
+    password: str
+
+
+class PreferencesPayload(BaseModel):
+    idioma: str = "pt-BR"
+    aparencia: str = "clara"
+    notificacoes_ativas: bool = True
+
+
+class TeamPokemonPayload(BaseModel):
+    id: int
+    nome: str
+    imagem: str = ""
+    tipos: list[str] = []
+
+
 class TeamPayload(BaseModel):
     name: str = "Meu Time"
     game: str = "firered"
-    pokemon: list = []
+    pokemon: list[TeamPokemonPayload] = []
 
 
-TIMES_EM_CACHE = {}
+class PasswordPayload(BaseModel):
+    senha_atual: str
+    nova_senha: str
 
 
 ROMANO = dict(i=1, ii=2, iii=3, iv=4, v=5, vi=6, vii=7, viii=8, ix=9)
@@ -215,28 +245,204 @@ async def inicio():
     return RedirectResponse(url="/01-entrar.html")
 
 
+def usuario_da_sessao(pokecatalog_session: str | None = Cookie(default=None)):
+    user = get_user_by_session(pokecatalog_session)
+    if not user:
+        raise HTTPException(401, "Sessão inválida ou expirada")
+    return user
+
+
+@app.post("/auth/register")
+def cadastrar(payload: RegisterPayload, response: Response):
+    if len(payload.username.strip()) < 3:
+        raise HTTPException(400, "Nome de usuário deve ter pelo menos 3 caracteres")
+    if len(payload.password) < 4:
+        raise HTTPException(400, "Senha deve ter pelo menos 4 caracteres")
+    connection = get_db()
+    try:
+        try:
+            cursor = connection.execute(
+                "INSERT INTO usuario (nome_usuario, email, senha_hash) VALUES (?, ?, ?)",
+                (payload.username.strip(), payload.email.strip(), hash_password(payload.password)),
+            )
+            connection.commit()
+            user_id = cursor.lastrowid
+            if user_id is None:
+                raise HTTPException(500, "Não foi possível criar o usuário")
+        except sqlite3.IntegrityError:
+            raise HTTPException(409, "Usuário ou e-mail já cadastrado")
+    finally:
+        connection.close()
+    token = create_session(user_id)
+    response.set_cookie("pokecatalog_session", token, httponly=True, samesite="lax", max_age=604800)
+    return {"ok": True, "usuario": payload.username.strip(), "email": payload.email.strip()}
+
+
 @app.post("/auth/login")
-def login(payload: LoginPayload):
-    if payload.username != "raul" or payload.password != "zada":
+def login_sqlite(payload: LoginPayload, response: Response):
+    connection = get_db()
+    try:
+        user = connection.execute(
+            "SELECT * FROM usuario WHERE nome_usuario = ? COLLATE NOCASE",
+            (payload.username.strip(),),
+        ).fetchone()
+    finally:
+        connection.close()
+    if not user or not verify_password(payload.password, user["senha_hash"]):
         raise HTTPException(401, "Usuário ou senha inválidos")
-    return {"ok": True, "usuario": "raul"}
+    token = create_session(user["id"])
+    response.set_cookie("pokecatalog_session", token, httponly=True, samesite="lax", max_age=604800)
+    return {"ok": True, "usuario": user["nome_usuario"], "email": user["email"]}
 
 
-@app.get("/teams/{usuario}")
-def obter_time(usuario: str):
-    return TIMES_EM_CACHE.get(usuario, {"name": "Meu Time", "game": "firered", "pokemon": []})
+@app.post("/auth/logout")
+def logout_sqlite(response: Response, pokecatalog_session: str | None = Cookie(default=None)):
+    delete_session(pokecatalog_session)
+    response.delete_cookie("pokecatalog_session")
+    return {"ok": True}
 
 
-@app.put("/teams/{usuario}")
-def salvar_time(usuario: str, time: TeamPayload):
-    TIMES_EM_CACHE[usuario] = time.model_dump()
-    return TIMES_EM_CACHE[usuario]
+@app.get("/auth/me")
+def usuario_atual(pokecatalog_session: str | None = Cookie(default=None)):
+    current = get_user_by_session(pokecatalog_session)
+    if not current:
+        raise HTTPException(401, "Não autenticado")
+    return {
+        "id": current["id"], "usuario": current["nome_usuario"], "email": current["email"],
+        "idioma": current["idioma"], "aparencia": current["aparencia"],
+        "notificacoes_ativas": bool(current["notificacoes_ativas"])
+    }
 
 
-@app.delete("/teams/{usuario}")
-def limpar_time(usuario: str):
-    TIMES_EM_CACHE[usuario] = {"name": "Meu Time", "game": "firered", "pokemon": []}
-    return TIMES_EM_CACHE[usuario]
+@app.put("/auth/preferences")
+def salvar_preferencias(payload: PreferencesPayload, pokecatalog_session: str | None = Cookie(default=None)):
+    current = get_user_by_session(pokecatalog_session)
+    if not current:
+        raise HTTPException(401, "Não autenticado")
+    if payload.idioma not in ("pt-BR", "en-US", "es-ES"):
+        raise HTTPException(400, "Idioma inválido")
+    if payload.aparencia not in ("clara", "escura", "sistema"):
+        raise HTTPException(400, "Aparência inválida")
+    connection = get_db()
+    try:
+        connection.execute(
+            "UPDATE usuario SET idioma=?, aparencia=?, notificacoes_ativas=?, atualizado_em=CURRENT_TIMESTAMP WHERE id=?",
+            (payload.idioma, payload.aparencia, int(payload.notificacoes_ativas), current["id"]),
+        )
+        connection.commit()
+    finally:
+        connection.close()
+    return payload.model_dump()
+
+
+def serializar_team(row, connection):
+    pokemon = []
+    for item in connection.execute(
+        "SELECT posicao, pokemon_api_id, nome, imagem, tipos FROM equipe_pokemon WHERE equipe_id=? ORDER BY posicao",
+        (row["id"],),
+    ).fetchall():
+        import json
+        pokemon.append({
+            "id": item["pokemon_api_id"], "nome": item["nome"] or "",
+            "imagem": item["imagem"] or "", "tipos": json.loads(item["tipos"] or "[]"),
+            "posicao": item["posicao"]
+        })
+    return {"id": row["id"], "name": row["nome"], "game": row["slug"], "pokemon": pokemon}
+
+
+@app.get("/teams")
+def listar_times(pokecatalog_session: str | None = Cookie(default=None)):
+    current = get_user_by_session(pokecatalog_session)
+    if not current:
+        raise HTTPException(401, "Não autenticado")
+    connection = get_db()
+    try:
+        rows = connection.execute(
+            "SELECT e.*, j.slug FROM equipe e JOIN jogo j ON j.id=e.jogo_id WHERE e.usuario_id=? ORDER BY e.atualizado_em DESC",
+            (current["id"],),
+        ).fetchall()
+        return [serializar_team(row, connection) for row in rows]
+    finally:
+        connection.close()
+
+
+@app.post("/teams")
+def criar_time(payload: TeamPayload, pokecatalog_session: str | None = Cookie(default=None)):
+    current = get_user_by_session(pokecatalog_session)
+    if not current:
+        raise HTTPException(401, "Não autenticado")
+    if len(payload.pokemon) > 6:
+        raise HTTPException(400, "Um time pode ter no máximo 6 Pokémon")
+    connection = get_db()
+    try:
+        jogo = connection.execute("SELECT id FROM jogo WHERE slug=?", (payload.game,)).fetchone()
+        if not jogo:
+            raise HTTPException(404, "Jogo não encontrado")
+        cursor = connection.execute(
+            "INSERT INTO equipe (usuario_id, jogo_id, nome) VALUES (?, ?, ?)",
+            (current["id"], jogo["id"], payload.name[:60]),
+        )
+        team_id = cursor.lastrowid
+        import json
+        for posicao, pokemon in enumerate(payload.pokemon, start=1):
+            connection.execute(
+                "INSERT INTO equipe_pokemon (equipe_id, posicao, pokemon_api_id, nome, imagem, tipos) VALUES (?, ?, ?, ?, ?, ?)",
+                (team_id, posicao, pokemon.id, pokemon.nome, pokemon.imagem, json.dumps(pokemon.tipos, ensure_ascii=False)),
+            )
+        connection.commit()
+        row = connection.execute("SELECT e.*, j.slug FROM equipe e JOIN jogo j ON j.id=e.jogo_id WHERE e.id=?", (team_id,)).fetchone()
+        return serializar_team(row, connection)
+    finally:
+        connection.close()
+
+
+@app.put("/teams/{team_id}")
+def atualizar_time(team_id: int, payload: TeamPayload, pokecatalog_session: str | None = Cookie(default=None)):
+    current = get_user_by_session(pokecatalog_session)
+    if not current:
+        raise HTTPException(401, "Não autenticado")
+    if len(payload.pokemon) > 6:
+        raise HTTPException(400, "Um time pode ter no máximo 6 Pokémon")
+    connection = get_db()
+    try:
+        owned = connection.execute("SELECT id FROM equipe WHERE id=? AND usuario_id=?", (team_id, current["id"])).fetchone()
+        if not owned:
+            raise HTTPException(404, "Time não encontrado")
+        jogo = connection.execute("SELECT id FROM jogo WHERE slug=?", (payload.game,)).fetchone()
+        if not jogo:
+            raise HTTPException(404, "Jogo não encontrado")
+        connection.execute(
+            "UPDATE equipe SET jogo_id=?, nome=?, atualizado_em=CURRENT_TIMESTAMP WHERE id=?",
+            (jogo["id"], payload.name[:60], team_id),
+        )
+        connection.execute("DELETE FROM equipe_pokemon WHERE equipe_id=?", (team_id,))
+        import json
+        for posicao, pokemon in enumerate(payload.pokemon, start=1):
+            connection.execute(
+                "INSERT INTO equipe_pokemon (equipe_id, posicao, pokemon_api_id, nome, imagem, tipos) VALUES (?, ?, ?, ?, ?, ?)",
+                (team_id, posicao, pokemon.id, pokemon.nome, pokemon.imagem, json.dumps(pokemon.tipos, ensure_ascii=False)),
+            )
+        connection.commit()
+        row = connection.execute("SELECT e.*, j.slug FROM equipe e JOIN jogo j ON j.id=e.jogo_id WHERE e.id=?", (team_id,)).fetchone()
+        return serializar_team(row, connection)
+    finally:
+        connection.close()
+
+
+@app.delete("/teams/{team_id}")
+def excluir_time(team_id: int, pokecatalog_session: str | None = Cookie(default=None)):
+    current = get_user_by_session(pokecatalog_session)
+    if not current:
+        raise HTTPException(401, "Não autenticado")
+    connection = get_db()
+    try:
+        cursor = connection.execute("DELETE FROM equipe WHERE id=? AND usuario_id=?", (team_id, current["id"]))
+        connection.commit()
+        if cursor.rowcount == 0:
+            raise HTTPException(404, "Time não encontrado")
+        return {"ok": True}
+    finally:
+        connection.close()
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -388,7 +594,7 @@ def detalhe(pokemon_id: int, jogo: str = "firered"):
             "tipos": [TIPOS_PT[t["type"]["name"]] for t in sorted(p["types"], key=lambda t: t["slot"])],
             "locais": locais, "ataques": ataques}
 
-app.mount("/script", StaticFiles(directory="frontend/src/script"), name="script")
+app.mount("/script", StaticFiles(directory=str(PROJECT_ROOT / "frontend" / "src" / "script")), name="script")
 
 def aquecer():
     try:
@@ -409,7 +615,8 @@ def aquecer():
 
 @app.on_event("startup")
 def startup():
-    threading.Thread(target=aquecer, daemon=True).start()   # não trava o servidor
+    init_db()
+    threading.Thread(target=aquecer, daemon=True).start()
 
 @app.get("/status")
 def status():
@@ -417,11 +624,10 @@ def status():
 
 PAGINAS_PUBLICADAS = {
     "01-entrar.html", "02-criar-conta.html", "03-escolha-seu-jogo.html",
-    "04-catalogo.html", "05-catalogo-dropdown.html", "06-detalhe-pokemon.html",
-    "07-meus-times.html", "08-meu-time-vazio.html", "09-modal-editar-time.html",
-    "10-modal-adicionar-pokemon.html", "11-modal-detalhe-pokemon.html",
-    "12-meu-time-preenchido.html", "13-configuracoes.html",
-    "14-modal-alterar-senha.html", "15-sair-da-conta.html", "index.html"
+    "04-catalogo.html", "06-detalhe-pokemon.html", "07-meus-times.html",
+    "08-meu-time-vazio.html", "12-meu-time-preenchido.html",
+    "13-configuracoes.html", "14-modal-alterar-senha.html",
+    "15-sair-da-conta.html"
 }
 
 @app.get("/{template}", response_class=HTMLResponse)

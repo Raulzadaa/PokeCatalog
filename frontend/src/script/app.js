@@ -29,20 +29,19 @@ const SESSION_KEY = 'pokecatalog.session';
 const TEAM_KEY = 'pokecatalog.team';
 
 function isLoggedIn() {
-  return sessionStorage.getItem(SESSION_KEY) === 'raul';
+  return sessionStorage.getItem(SESSION_KEY) === 'active';
 }
 
 function login(username, password) {
-  if (username === 'raul' && password === 'zada') {
-    sessionStorage.setItem(SESSION_KEY, 'raul');
-    localStorage.setItem('pokecatalog.user', JSON.stringify({ username: 'raul', email: 'raul@pokecatalog.com' }));
-    return true;
-  }
-  return false;
+  sessionStorage.setItem(SESSION_KEY, 'active');
+  sessionStorage.setItem('pokecatalog.username', username);
+  return true;
 }
 
-function logout() {
+async function logout() {
+  await api('/auth/logout', { method: 'POST' }).catch(() => {});
   sessionStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem('pokecatalog.username');
   localStorage.removeItem('pokecatalog.team');
 }
 
@@ -54,9 +53,20 @@ function currentTeam() {
   }
 }
 
-function saveTeam(team) {
+async function saveTeam(team) {
   localStorage.setItem(TEAM_KEY, JSON.stringify(team));
-  api('/teams/raul', { method: 'PUT', body: team }).catch(() => {});
+  const path = team.id ? `/teams/${team.id}` : '/teams';
+  const saved = await api(path, { method: team.id ? 'PUT' : 'POST', body: team });
+  localStorage.setItem(TEAM_KEY, JSON.stringify(saved));
+  return saved;
+}
+
+async function loadTeams() {
+  try {
+    return await api('/teams');
+  } catch (_) {
+    return [];
+  }
 }
 
 function addPokemonToTeam(pokemon) {
@@ -77,7 +87,11 @@ function removePokemonFromTeam(id) {
 function protegerPagina() {
   const arquivo = location.pathname.split('/').pop();
   if (['01-entrar.html', '02-criar-conta.html'].includes(arquivo)) return;
-  if (!isLoggedIn()) location.replace('/01-entrar.html');
+  fetch('/auth/me')
+    .then(response => {
+      if (!response.ok) location.replace('/01-entrar.html');
+    })
+    .catch(() => location.replace('/01-entrar.html'));
 }
 
 // só os elementos do próprio nível (ignora os que já estão dentro de listas renderizadas)

@@ -734,11 +734,15 @@
     document.querySelector('input[type="checkbox"]').addEventListener('change', event => {
       passwordFields.forEach(field => field.type = event.target.checked ? 'text' : 'password');
     });
-    document.getElementById('save-password').addEventListener('click', () => {
+    document.getElementById('save-password').addEventListener('click', async () => {
       if (passwordFields[1].value !== passwordFields[2].value) return alert('As novas senhas não coincidem.');
-      if (passwordFields[0].value !== 'zada') return alert('Senha atual incorreta.');
-      alert('Senha atualizada para esta sessão. Para produção, será necessário um banco de dados.');
-      location.href = '13-configuracoes.html';
+      try {
+        await api('/auth/password', { method: 'PUT', body: { senha_atual: passwordFields[0].value, nova_senha: passwordFields[1].value } });
+        alert('Senha alterada com sucesso!');
+        location.href = '13-configuracoes.html';
+      } catch (error) {
+        alert(error.message);
+      }
     });
   </script>
 </div>

@@ -757,10 +757,32 @@
   </main>
   <script src="/script/app.js"></script>
   <script>
-    const savedUser = JSON.parse(localStorage.getItem('pokecatalog.user') || '{"username":"raul","email":"raul@pokecatalog.com"}');
-    document.querySelector('input[type="text"]').value = savedUser.username;
-    document.querySelector('input[type="email"]').value = savedUser.email;
-    document.querySelector('.user-pill span:last-child').textContent = savedUser.username;
+    api('/auth/me').then(current => {
+      const textInput = document.querySelector('input[type="text"]');
+      const emailInput = document.querySelector('input[type="email"]');
+      if (textInput) textInput.value = current.usuario;
+      if (emailInput) emailInput.value = current.email;
+      const userName = document.querySelector('.user-pill span:last-child');
+      if (userName) userName.textContent = current.usuario;
+
+      const selects = document.querySelectorAll('.settings-top select, .form-grid-3 select');
+      const selectsAll = [...document.querySelectorAll('select')];
+      if (selectsAll[0]) selectsAll[0].value = current.idioma === 'pt-BR' ? 'Português (Brasil)' : current.idioma;
+      if (selectsAll[1]) selectsAll[1].value = current.aparencia === 'clara' ? 'Clara' : current.aparencia === 'escura' ? 'Escura' : 'Clara';
+    }).catch(() => location.replace('/01-entrar.html'));
+
+    document.querySelectorAll('select').forEach(select => select.addEventListener('change', async () => {
+      const selects = [...document.querySelectorAll('.form-grid-3 select')];
+      const idioma = selects[0]?.value.includes('English') ? 'en-US' : selects[0]?.value.includes('Português') ? 'pt-BR' : 'pt-BR';
+      const aparencia = selects[1]?.value === 'Escura' ? 'escura' : 'clara';
+      const toggle = document.querySelector('.toggle-pill');
+      const notificacoesAtivas = toggle?.dataset.ativa !== 'false';
+      try {
+        await api('/auth/preferences', { method: 'PUT', body: { idioma, aparencia, notificacoes_ativas: notificacoesAtivas } });
+      } catch (error) {
+        alert(error.message);
+      }
+    }));
   </script>
 </div>
 </body>

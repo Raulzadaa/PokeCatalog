@@ -117,6 +117,41 @@ pokeCatalog/
 
 ---
 
+## 🚀 Executar o projeto
+
+No Linux, a aplicação pode ser iniciada pela raiz do projeto:
+
+```bash
+chmod +x start.sh
+./start.sh
+```
+
+A aplicação ficará disponível em `http://127.0.0.1:8000`.
+
+O banco SQLite será criado automaticamente em `backend/db/pokecatalog.sqlite3` na primeira execução, usando o schema de `backend/db/schema.sql`.
+
+A entrada principal do backend é `backend/src/app.py`. A API da PokeAPI, autenticação, banco e rotas das páginas estão centralizadas nessa aplicação.
+
+## 📁 Estrutura ativa
+
+```text
+backend/
+├── db/
+│   └── schema.sql
+└── src/
+    ├── app.py
+    └── database.py
+frontend/
+└── src/
+    ├── pages/
+    ├── script/app.js
+    └── assets/
+```
+
+Arquivos HTML de demonstração e variantes não usadas ficam em `frontend/src/pages/_archive/`.
+
+---
+
 ## 📝 Notas
 
 Este documento é o ponto de partida do projeto. Os requisitos acima devem ser revisados conforme o desenvolvimento avança e novos casos de exclusividade entre versões forem mapeados.
