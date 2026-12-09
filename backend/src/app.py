@@ -623,7 +623,11 @@ def aquecer():
 
 @app.on_event("startup")
 def startup():
-    init_db()
+    try:
+        init_db()
+    except Exception as e:
+        estado.update(erro=True, etapa=f"Erro ao inicializar banco: {e}")
+        return
     if os.getenv("VERCEL"):
         estado.update(pronto=True, erro=False, etapa="Pronto")
         return
