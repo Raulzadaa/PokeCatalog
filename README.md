@@ -22,10 +22,7 @@ A ideia central é resolver um problema comum: nem todo Pokémon, ataque, forma 
 
 Assista à apresentação completa do PokeCatalog:
 
-<video controls preload="metadata" width="100%">
-  <source src="Vídeo Apresentação PokeCatalog.mp4" type="video/mp4">
-  Seu navegador não suporta vídeos em HTML5.
-</video>
+- Vídeo Apresentação PokeCatalog.mp4
 
 ### Documentação demonstrativa
 
