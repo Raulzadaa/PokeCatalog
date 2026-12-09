@@ -18,6 +18,22 @@ A ideia central é resolver um problema comum: nem todo Pokémon, ataque, forma 
 
 ---
 
+## 🎬 Apresentação do Projeto
+
+Assista à apresentação completa do PokeCatalog:
+
+<video controls preload="metadata" width="100%">
+  <source src="Vídeo Apresentação PokeCatalog.mp4" type="video/mp4">
+  Seu navegador não suporta vídeos em HTML5.
+</video>
+
+### Documentação demonstrativa
+
+- [Apresentação do Sistema — PDF](Apresentacao_do_Sistema_PokeCatalog%20(1).pdf)
+- [Descrição Curta do Projeto — PDF](Descrição%20Curta%20do%20Projeto.pdf)
+
+---
+
 ## 🎯 Objetivo do Produto
 
 Permitir que o jogador, autenticado no site, escolha o jogo (e versão) que vai jogar e, a partir disso, receba:
@@ -117,54 +133,77 @@ pokeCatalog/
 
 ---
 
-## 🚀 Executar o projeto
+## 🚀 Instalação e execução local
 
-No Linux, a aplicação pode ser iniciada pela raiz do projeto:
+### Pré-requisitos
+
+- Python 3.11 ou 3.12
+- Git
+- Navegador moderno
+
+### 1. Baixar o projeto
 
 ```bash
-chmod +x start.sh
+git clone https://github.com/Raulzadaa/PokeCatalog.git
+cd PokeCatalog
+```
+
+### 2. Instalar automaticamente
+
+#### Linux e macOS
+
+```bash
+chmod +x setup.sh start.sh
+./setup.sh
+```
+
+#### Windows PowerShell
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\setup.ps1
+```
+
+Os scripts `setup.sh` e `setup.ps1` criam o ambiente virtual `.pokevenv`, atualizam o `pip` e instalam todas as bibliotecas de `requirements.txt`.
+
+### 3. Iniciar a aplicação
+
+#### Linux e macOS
+
+```bash
 ./start.sh
+```
+
+#### Windows PowerShell
+
+```powershell
+.\start.ps1
 ```
 
 A aplicação ficará disponível em `http://127.0.0.1:8000`.
 
+### Instalação manual
+
+Caso prefira configurar manualmente:
+
+```bash
+python3 -m venv .pokevenv
+source .pokevenv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+./start.sh
+```
+
+No Windows:
+
+```powershell
+py -3.12 -m venv .pokevenv
+.\.pokevenv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+.\start.ps1
+```
+
 O banco SQLite será criado automaticamente em `backend/db/pokecatalog.sqlite3` na primeira execução, usando o schema de `backend/db/schema.sql`.
 
 A entrada principal do backend é `backend/src/app.py`. A API da PokeAPI, autenticação, banco e rotas das páginas estão centralizadas nessa aplicação.
-
-## ☁️ Deploy na Vercel
-
-O projeto já inclui `vercel.json` e o entrypoint serverless em `api/index.py`.
-
-1. Faça o push do projeto para GitHub, GitLab ou Bitbucket.
-2. Importe o repositório na Vercel.
-3. Mantenha o diretório raiz do projeto como raiz do build.
-4. Faça o deploy; não é necessário configurar um comando de build separado.
-
-A aplicação usa SQLite por padrão. Na Vercel, o banco é armazenado em `/tmp/pokecatalog.sqlite3` por instância serverless. Esse armazenamento é temporário e pode ser perdido entre deploys, reinícios ou instâncias. Para contas e times persistentes em produção, configure um banco externo (por exemplo Neon/Postgres ou Turso) e adapte `backend/src/database.py` para essa conexão.
-
-Opcionalmente, a variável `POKECATALOG_DB_PATH` pode apontar para outro caminho SQLite disponível ao ambiente; em ambientes normais, o projeto continua usando `backend/db/pokecatalog.sqlite3`.
-
-## 📁 Estrutura ativa
-
-```text
-backend/
-├── db/
-│   └── schema.sql
-└── src/
-    ├── app.py
-    └── database.py
-frontend/
-└── src/
-    ├── pages/
-    ├── script/app.js
-    └── assets/
-```
-
-Arquivos HTML de demonstração e variantes não usadas ficam em `frontend/src/pages/_archive/`.
-
----
-
-## 📝 Notas
-
-Este documento é o ponto de partida do projeto. Os requisitos acima devem ser revisados conforme o desenvolvimento avança e novos casos de exclusividade entre versões forem mapeados.
