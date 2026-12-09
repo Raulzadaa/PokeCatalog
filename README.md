@@ -30,7 +30,6 @@ Assista à apresentação completa do PokeCatalog:
 ### Documentação demonstrativa
 
 - [Apresentação do Sistema — PDF](Apresentacao_do_Sistema_PokeCatalog%20(1).pdf)
-- [Descrição Curta do Projeto — PDF](Descrição%20Curta%20do%20Projeto.pdf)
 
 ---
 
