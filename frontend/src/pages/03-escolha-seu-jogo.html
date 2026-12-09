@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escolha seu jogo — PokeCatalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --navy-950: #0d1526;
+      --navy-900: #0f172e;
+      --navy-850: #111a2e;
+      --crimson: #e11d48;
+      --crimson-hover: #be123c;
+      --bg-canvas: #f6f7fb;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    .font-display {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Auth split layout */
+    .auth-grid {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--navy-850);
+    }
+
+    .auth-left {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 96px 48px;
+      background: linear-gradient(180deg, #0c1426 0%, #15223d 55%, #0c1322 100%);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .auth-left-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .auth-left-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(13, 21, 38, 0.82) 0%, rgba(13, 21, 38, 0.35) 55%, rgba(13, 21, 38, 0.86) 100%);
+      pointer-events: none;
+    }
+
+    .auth-brand {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .auth-tagline {
+      color: #cbd5e1;
+      font-size: 15px;
+    }
+
+    .auth-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      background: var(--navy-850);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .auth-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .auth-form {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      width: 16px;
+      height: 16px;
+    }
+
+    .auth-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 42px;
+      border-radius: 12px;
+      border: none;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .auth-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .link-crimson {
+      color: var(--crimson);
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--crimson);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--crimson-hover);
+    }
+
+    .auth-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      background: var(--bg-canvas);
+    }
+
+    .sidebar {
+      width: 236px;
+      flex-shrink: 0;
+      background: var(--navy-900);
+      color: #ffffff;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 19px;
+      padding: 0 8px;
+      margin-bottom: 34px;
+    }
+
+    .brand-red {
+      color: var(--crimson);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #cbd5e1;
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      background: var(--crimson);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
+    }
+
+    .sidebar-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--crimson);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 40px 48px;
+      background: radial-gradient(ellipse at top right, rgba(225, 29, 72, 0.06), transparent 55%), var(--bg-canvas);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      background: var(--navy-900);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .game-card {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .game-card img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+    }
+
+    .game-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .game-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Search & filters */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-box {
+      flex: 1;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 16px 0 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 14px;
+    }
+
+    .game-dropdown-btn {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 52px;
+      width: 260px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+      padding: 8px 0;
+      z-index: 20;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+    }
+
+    .dropdown-item.selected {
+      background: #fff1f2;
+      color: var(--crimson);
+    }
+
+    .dropdown-item img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .dropdown-item-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .dropdown-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .filter-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .type-pill {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      display: inline-block;
+    }
+
+    .type-sm {
+      padding: 3px 10px;
+      font-size: 11px;
+    }
+
+    .t-todos {
+      background: var(--crimson);
+    }
+
+    .t-fogo {
+      background: #f97316;
+    }
+
+    .t-grama {
+      background: #3bbd4b;
+    }
+
+    .t-agua {
+      background: #3b82f6;
+    }
+
+    .t-eletrico {
+      background: #facc15;
+      color: #0f172a;
+    }
+
+    .t-normal {
+      background: #94a3b8;
+    }
+
+    .t-inseto {
+      background: #84cc16;
+    }
+
+    .t-fada {
+      background: #ec4899;
+    }
+
+    .t-dragao {
+      background: #3b5bdb;
+    }
+
+    .t-psiquico {
+      background: #e83e8c;
+    }
+
+    .t-fantasma {
+      background: #4c51bf;
+    }
+
+    .t-chao {
+      background: #a16207;
+    }
+
+    .t-veneno {
+      background: #a855f7;
+    }
+
+    .catalog-header {
+      margin-top: 22px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .catalog-strip {
+      margin-top: 16px;
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding-bottom: 14px;
+    }
+
+    .poke-card {
+      width: 168px;
+      flex-shrink: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .poke-card img {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+    }
+
+    .poke-num {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .poke-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .poke-lv {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .poke-types {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Detail */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #475569;
+      text-decoration: none;
+      margin-bottom: 20px;
+    }
+
+    .detail-hero {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .detail-hero img {
+      width: 128px;
+      height: 128px;
+      object-fit: contain;
+    }
+
+    .detail-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .detail-panel {
+      padding: 24px;
+    }
+
+    .detail-panel h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .detail-list {
+      list-style: none;
+    }
+
+    .detail-list li {
+      padding: 11px 0;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .detail-list li:last-child {
+      border-bottom: none;
+    }
+
+    .dot-red {
+      color: var(--crimson);
+      font-weight: 700;
+    }
+
+    .detail-nav {
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .btn-outline {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Teams */
+    .team-row {
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .team-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .slot-empty {
+      height: 156px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .slot-plus {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #475569;
+    }
+
+    .slot-filled {
+      height: 156px;
+      padding: 20px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .slot-filled img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+    }
+
+    /* Settings */
+    .settings-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 20px;
+      align-items: end;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .field-control {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .toggle-pill {
+      width: 48px;
+      height: 24px;
+      border-radius: 9999px;
+      background: var(--crimson);
+      position: relative;
+      display: inline-block;
+    }
+
+    .toggle-knob {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 4px;
+      right: 4px;
+    }
+
+    /* Modal backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+    }
+
+    @media (max-width: 640px) {
+
+      .auth-grid,
+      .games-grid,
+      .detail-grid,
+      .team-slots,
+      .settings-top,
+      .form-grid-2,
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .auth-left {
+        display: none;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .main-area {
+        padding: 24px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <aside class="sidebar">
+      <div>
+        <div class="brand-row">
+          <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="16" fill="#FFFFFF" />
+            <path d="M2 18C2 9.16344 9.16344 2 18 2C26.8366 2 34 9.16344 34 18H2Z" fill="#E11D48" />
+            <rect x="2" y="16.5" width="32" height="3" fill="#0F172E" />
+            <circle cx="18" cy="18" r="5.5" fill="#0F172E" />
+            <circle cx="18" cy="18" r="3.2" fill="#FFFFFF" />
+          </svg>
+          <span>Poke<span class="brand-red">Catalog</span></span>
+        </div>
+        <nav class="nav-list">
+          <a href="03-escolha-seu-jogo.html" class="nav-item active">Início</a>
+          <a href="04-catalogo.html" class="nav-item ">Catálogo</a>
+          <a href="07-meus-times.html" class="nav-item ">Times</a>
+        </nav>
+      </div>
+      <div class="sidebar-bottom">
+        <a href="13-configuracoes.html" class="nav-item ">Configurações</a>
+        <a href="15-sair-da-conta.html" class="btn-logout">Sair da conta</a>
+      </div>
+    </aside>
+    <main class="main-area">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Escolha seu jogo</h1>
+            <p class="page-subtitle">Selecione o jogo para começar seu catálogo.</p>
+          </div>
+          <div class="user-pill">
+            <span class="user-avatar">U</span>
+            <span>Usuário</span>
+          </div>
+        </div>
+        <div class="games-grid" data-list="itens">
+          <template>
+            <a class="card game-card" data-href="04-catalogo.html?jogo={version}">
+              <img data-attr="src:imagem;alt:nome" />
+              <div>
+                <h2 data-bind="nome"></h2>
+                <p>Região de: <span data-bind="regiao"></span></p>
+                <p>Geração <span data-bind="geracao"></span></p>
+              </div>
+            </a>
+          </template>
+        </div>
+        <script src="/script/app.js"></script>
+        <script>load('/jogos')</script>
+      </div>
+    </main>
+  </div>
+</body>
+
+</html>
