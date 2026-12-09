@@ -70,6 +70,13 @@ class PasswordPayload(BaseModel):
     nova_senha: str
 
 
+def validar_game_slug(slug: str):
+    try:
+        return jogo_ou_404(slug)
+    except HTTPException:
+        raise HTTPException(404, "Jogo não encontrado")
+
+
 ROMANO = dict(i=1, ii=2, iii=3, iv=4, v=5, vi=6, vii=7, viii=8, ix=9)
 POKEBALL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
 MASCOTE = {"red":6,"blue":9,"yellow":25,"gold":250,"silver":249,"crystal":245,"ruby":383,"sapphire":382,
@@ -347,7 +354,7 @@ def serializar_team(row, connection):
             "imagem": item["imagem"] or "", "tipos": json.loads(item["tipos"] or "[]"),
             "posicao": item["posicao"]
         })
-    return {"id": row["id"], "name": row["nome"], "game": row["slug"], "pokemon": pokemon}
+    return {"id": row["id"], "name": row["nome"], "game": row["jogo_slug"], "pokemon": pokemon}
 
 
 @app.get("/teams")
@@ -358,7 +365,7 @@ def listar_times(pokecatalog_session: str | None = Cookie(default=None)):
     connection = get_db()
     try:
         rows = connection.execute(
-            "SELECT e.*, j.slug FROM equipe e JOIN jogo j ON j.id=e.jogo_id WHERE e.usuario_id=? ORDER BY e.atualizado_em DESC",
+            "SELECT * FROM equipe WHERE usuario_id=? ORDER BY atualizado_em DESC",
             (current["id"],),
         ).fetchall()
         return [serializar_team(row, connection) for row in rows]
@@ -373,14 +380,12 @@ def criar_time(payload: TeamPayload, pokecatalog_session: str | None = Cookie(de
         raise HTTPException(401, "Não autenticado")
     if len(payload.pokemon) > 6:
         raise HTTPException(400, "Um time pode ter no máximo 6 Pokémon")
+    validar_game_slug(payload.game)
     connection = get_db()
     try:
-        jogo = connection.execute("SELECT id FROM jogo WHERE slug=?", (payload.game,)).fetchone()
-        if not jogo:
-            raise HTTPException(404, "Jogo não encontrado")
         cursor = connection.execute(
-            "INSERT INTO equipe (usuario_id, jogo_id, nome) VALUES (?, ?, ?)",
-            (current["id"], jogo["id"], payload.name[:60]),
+            "INSERT INTO equipe (usuario_id, jogo_slug, nome) VALUES (?, ?, ?)",
+            (current["id"], payload.game, payload.name[:60]),
         )
         team_id = cursor.lastrowid
         import json
@@ -390,7 +395,7 @@ def criar_time(payload: TeamPayload, pokecatalog_session: str | None = Cookie(de
                 (team_id, posicao, pokemon.id, pokemon.nome, pokemon.imagem, json.dumps(pokemon.tipos, ensure_ascii=False)),
             )
         connection.commit()
-        row = connection.execute("SELECT e.*, j.slug FROM equipe e JOIN jogo j ON j.id=e.jogo_id WHERE e.id=?", (team_id,)).fetchone()
+        row = connection.execute("SELECT * FROM equipe WHERE id=?", (team_id,)).fetchone()
         return serializar_team(row, connection)
     finally:
         connection.close()
@@ -403,17 +408,15 @@ def atualizar_time(team_id: int, payload: TeamPayload, pokecatalog_session: str 
         raise HTTPException(401, "Não autenticado")
     if len(payload.pokemon) > 6:
         raise HTTPException(400, "Um time pode ter no máximo 6 Pokémon")
+    validar_game_slug(payload.game)
     connection = get_db()
     try:
         owned = connection.execute("SELECT id FROM equipe WHERE id=? AND usuario_id=?", (team_id, current["id"])).fetchone()
         if not owned:
             raise HTTPException(404, "Time não encontrado")
-        jogo = connection.execute("SELECT id FROM jogo WHERE slug=?", (payload.game,)).fetchone()
-        if not jogo:
-            raise HTTPException(404, "Jogo não encontrado")
         connection.execute(
-            "UPDATE equipe SET jogo_id=?, nome=?, atualizado_em=CURRENT_TIMESTAMP WHERE id=?",
-            (jogo["id"], payload.name[:60], team_id),
+            "UPDATE equipe SET jogo_slug=?, nome=?, atualizado_em=CURRENT_TIMESTAMP WHERE id=?",
+            (payload.game, payload.name[:60], team_id),
         )
         connection.execute("DELETE FROM equipe_pokemon WHERE equipe_id=?", (team_id,))
         import json
@@ -423,7 +426,7 @@ def atualizar_time(team_id: int, payload: TeamPayload, pokecatalog_session: str 
                 (team_id, posicao, pokemon.id, pokemon.nome, pokemon.imagem, json.dumps(pokemon.tipos, ensure_ascii=False)),
             )
         connection.commit()
-        row = connection.execute("SELECT e.*, j.slug FROM equipe e JOIN jogo j ON j.id=e.jogo_id WHERE e.id=?", (team_id,)).fetchone()
+        row = connection.execute("SELECT * FROM equipe WHERE id=?", (team_id,)).fetchone()
         return serializar_team(row, connection)
     finally:
         connection.close()
@@ -554,8 +557,12 @@ def erro_pokeapi(request, exc):
 
 
 @app.get("/jogos")
-def jogos(regiao: str = ""):                                   # novo filtro opcional
-    return [public(j) for j in JOGOS().values() if not regiao or j["regiao"].lower() == regiao.lower()]
+def jogos(regiao: str = ""):
+    return [
+        public(j)
+        for j in JOGOS().values()
+        if not regiao or j["regiao"].lower() == regiao.lower()
+    ]
 
 
 @app.get("/jogos/{jogo}/pokemons")

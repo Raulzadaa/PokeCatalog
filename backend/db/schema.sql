@@ -32,24 +32,10 @@ CREATE TABLE IF NOT EXISTS sessao (
 );
 CREATE INDEX IF NOT EXISTS ix_sessao_usuario ON sessao(usuario_id);
 
-CREATE TABLE IF NOT EXISTS jogo (
-    id INTEGER PRIMARY KEY,
-    slug TEXT NOT NULL UNIQUE,
-    nome TEXT NOT NULL UNIQUE,
-    regiao TEXT NOT NULL,
-    geracao INTEGER NOT NULL CHECK (geracao > 0)
-);
-
-INSERT OR IGNORE INTO jogo (id, slug, nome, regiao, geracao) VALUES
-    (1,'firered','Pokémon FireRed','Kanto',3),
-    (2,'leafgreen','Pokémon LeafGreen','Kanto',3),
-    (3,'ruby','Pokémon Ruby','Hoenn',3),
-    (4,'sapphire','Pokémon Sapphire','Hoenn',3);
-
 CREATE TABLE IF NOT EXISTS equipe (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
-    jogo_id INTEGER NOT NULL REFERENCES jogo(id),
+    jogo_slug TEXT NOT NULL DEFAULT 'firered',
     nome TEXT NOT NULL DEFAULT 'Meu Time',
     criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP

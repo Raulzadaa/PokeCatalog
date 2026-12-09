@@ -878,7 +878,26 @@
           </template>
         </div>
         <script src="/script/app.js"></script>
-        <script>load('/jogos')</script>
+        <script>
+          load('/jogos').then(() => {
+            if (PARAM('novo') !== '1') return;
+            document.querySelectorAll('.game-card').forEach(card => {
+              card.addEventListener('click', async event => {
+                event.preventDefault();
+                const game = new URL(card.href).searchParams.get('jogo');
+                const times = await loadTeams();
+                const team = await saveTeam({
+                  name: `Meu Time ${times.length + 1}`,
+                  game,
+                  pokemon: []
+                });
+                localStorage.setItem('pokecatalog.team', JSON.stringify(team));
+                localStorage.jogo = game;
+                location.href = `04-catalogo.html?jogo=${game}`;
+              });
+            });
+          });
+        </script>
       </div>
     </main>
   </div>

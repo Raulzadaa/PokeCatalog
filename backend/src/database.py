@@ -34,6 +34,76 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
+def migrate_remove_jogo(connection):
+    equipe_exists = connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='equipe'").fetchone()
+    columns = {row["name"] for row in connection.execute("PRAGMA table_info(equipe)").fetchall()} if equipe_exists else set()
+    if "jogo_id" not in columns:
+        connection.execute("DROP TABLE IF EXISTS jogo")
+        connection.commit()
+        return
+
+    jogo_exists = connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='jogo'").fetchone()
+    game_map = {row["id"]: row["slug"] for row in connection.execute("SELECT id, slug FROM jogo").fetchall()} if jogo_exists else {}
+    teams = connection.execute("SELECT id, usuario_id, jogo_id, nome, criado_em, atualizado_em FROM equipe").fetchall()
+    pokemon_exists = connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='equipe_pokemon'").fetchone()
+    pokemon_rows = connection.execute("SELECT equipe_id, posicao, pokemon_api_id, nome, imagem, tipos, adicionado_em FROM equipe_pokemon").fetchall() if pokemon_exists else []
+
+    connection.execute("PRAGMA foreign_keys = OFF")
+    connection.execute("DROP TABLE IF EXISTS equipe_pokemon_ataque")
+    connection.execute("DROP TABLE IF EXISTS equipe_pokemon")
+    connection.execute("DROP TABLE IF EXISTS equipe")
+    connection.execute("""
+        CREATE TABLE equipe (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+            jogo_slug TEXT NOT NULL DEFAULT 'firered',
+            nome TEXT NOT NULL DEFAULT 'Meu Time',
+            criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            atualizado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    for team in teams:
+        connection.execute(
+            "INSERT INTO equipe (id, usuario_id, jogo_slug, nome, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)",
+            (team["id"], team["usuario_id"], game_map.get(team["jogo_id"], "firered"), team["nome"], team["criado_em"], team["atualizado_em"]),
+        )
+
+    connection.execute("""
+        CREATE TABLE equipe_pokemon (
+            equipe_id INTEGER NOT NULL REFERENCES equipe(id) ON DELETE CASCADE,
+            posicao INTEGER NOT NULL CHECK (posicao BETWEEN 1 AND 6),
+            pokemon_api_id INTEGER NOT NULL CHECK (pokemon_api_id > 0),
+            nome TEXT,
+            imagem TEXT,
+            tipos TEXT NOT NULL DEFAULT '[]',
+            adicionado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (equipe_id, posicao)
+        )
+    """)
+    for item in pokemon_rows:
+        connection.execute(
+            "INSERT INTO equipe_pokemon (equipe_id, posicao, pokemon_api_id, nome, imagem, tipos, adicionado_em) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            tuple(item),
+        )
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS equipe_pokemon_ataque (
+            equipe_id INTEGER NOT NULL,
+            posicao INTEGER NOT NULL,
+            slot INTEGER NOT NULL CHECK (slot BETWEEN 1 AND 4),
+            ataque_api_id INTEGER NOT NULL CHECK (ataque_api_id > 0),
+            PRIMARY KEY (equipe_id, posicao, slot),
+            UNIQUE (equipe_id, posicao, ataque_api_id),
+            FOREIGN KEY (equipe_id, posicao)
+                REFERENCES equipe_pokemon(equipe_id, posicao)
+                ON DELETE CASCADE
+        )
+    """)
+    connection.execute("DROP TABLE IF EXISTS jogo")
+    connection.execute("CREATE INDEX IF NOT EXISTS ix_equipe_usuario ON equipe(usuario_id)")
+    connection.execute("PRAGMA foreign_keys = ON")
+
+
 def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = get_db()
@@ -47,6 +117,7 @@ def init_db():
                 "INSERT INTO usuario (nome_usuario, email, senha_hash) VALUES (?, ?, ?)",
                 ("raul", "raul@pokecatalog.com", hash_password("zada")),
             )
+        migrate_remove_jogo(connection)
         connection.commit()
     finally:
         connection.close()

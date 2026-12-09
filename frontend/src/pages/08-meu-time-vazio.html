@@ -724,9 +724,9 @@
         for (let index = 0; index < 6; index++) {
           slots.insertAdjacentHTML('beforeend', `<a class="slot-empty" href="04-catalogo.html" style="text-decoration:none;"><span class="slot-plus">+</span><span>Adicionar Pokémon</span></a>`);
         }
-        document.getElementById('save-team').addEventListener('click', () => {
-          saveTeam(team);
-          alert('Time salvo no cache com sucesso!');
+        document.getElementById('save-team').addEventListener('click', async () => {
+          await saveTeam(team);
+          alert('Time salvo com sucesso!');
         });
       </script>
     </div>

@@ -69,19 +69,19 @@ async function loadTeams() {
   }
 }
 
-function addPokemonToTeam(pokemon) {
+async function addPokemonToTeam(pokemon) {
   const team = currentTeam();
   if (team.pokemon.length >= 6) return false;
   if (team.pokemon.some(item => item.id === pokemon.id)) return false;
   team.pokemon.push(pokemon);
-  saveTeam(team);
+  await saveTeam(team);
   return true;
 }
 
-function removePokemonFromTeam(id) {
+async function removePokemonFromTeam(id) {
   const team = currentTeam();
   team.pokemon = team.pokemon.filter(item => item.id !== Number(id));
-  saveTeam(team);
+  await saveTeam(team);
 }
 
 function protegerPagina() {

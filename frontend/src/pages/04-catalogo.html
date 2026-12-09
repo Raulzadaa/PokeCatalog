@@ -928,6 +928,9 @@
         <script>
           const jogo = PARAM('jogo') || localStorage.jogo || 'firered';
           localStorage.jogo = jogo;
+          const teamAtivo = currentTeam();
+          teamAtivo.game = jogo;
+          localStorage.setItem('pokecatalog.team', JSON.stringify(teamAtivo));
           let tipo = '', timer;
           const carregar = () => load(`/jogos/${jogo}/pokemons?busca=${encodeURIComponent(document.getElementById('busca').value)}&tipo=${encodeURIComponent(tipo)}`);
 

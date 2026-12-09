@@ -744,8 +744,8 @@
         }
 
         [...slots.querySelectorAll('.remove-pokemon')].forEach(button => {
-          button.addEventListener('click', () => {
-            removePokemonFromTeam(button.dataset.id);
+          button.addEventListener('click', async () => {
+            await removePokemonFromTeam(button.dataset.id);
             location.reload();
           });
         });
@@ -756,8 +756,8 @@
         });
 
         document.getElementById('save-team').addEventListener('click', async () => {
-          saveTeam(team);
-          alert('Time salvo no cache com sucesso!');
+          await saveTeam(team);
+          alert('Time salvo com sucesso!');
         });
       </script>
     </div>

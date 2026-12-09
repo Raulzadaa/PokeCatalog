@@ -887,6 +887,10 @@
   <script src="/script/app.js"></script>
   <script>
     const jogo = PARAM('jogo') || localStorage.jogo || 'firered';
+    localStorage.jogo = jogo;
+    const teamAtivo = currentTeam();
+    teamAtivo.game = jogo;
+    localStorage.setItem('pokecatalog.team', JSON.stringify(teamAtivo));
     document.querySelector('.detail-nav .btn-outline').href = `04-catalogo.html?jogo=${jogo}`;
 
     let pokemonAtual = null;
@@ -899,10 +903,15 @@
       };
     });
 
-    document.getElementById('add-team').addEventListener('click', () => {
+    document.getElementById('add-team').addEventListener('click', async () => {
       if (!pokemonAtual) return;
-      if (addPokemonToTeam(pokemonAtual)) location.href = '12-meu-time-preenchido.html';
-      else alert('O time já está cheio ou este Pokémon já foi adicionado.');
+      const button = document.getElementById('add-team');
+      button.disabled = true;
+      if (await addPokemonToTeam(pokemonAtual)) location.href = '12-meu-time-preenchido.html';
+      else {
+        button.disabled = false;
+        alert('O time já está cheio ou este Pokémon já foi adicionado.');
+      }
     });
   </script>
 </body>
