@@ -878,14 +878,33 @@
         </div>
       </div>
       <div class="detail-nav">
-        <a class="btn-outline" href="#">← Anterior</a>
-        <a class="btn-primary" style="padding:0 20px;height:40px;" href="#">Próximo →</a>
+        <a class="btn-outline" href="04-catalogo.html">← Voltar ao catálogo</a>
+        <button id="add-team" class="btn-primary" style="width:auto;height:48px;padding:0 20px;" type="button">Adicionar ao time →</button>
       </div>
   </div>
   </main>
   </div>
   <script src="/script/app.js"></script>
-  <script>load(`/pokemons/${PARAM('id')}?jogo=${PARAM('jogo') || localStorage.jogo || 1}`)</script>
+  <script>
+    const jogo = PARAM('jogo') || localStorage.jogo || 'firered';
+    document.querySelector('.detail-nav .btn-outline').href = `04-catalogo.html?jogo=${jogo}`;
+
+    let pokemonAtual = null;
+    load(`/pokemons/${PARAM('id')}?jogo=${jogo}`).then(data => {
+      if (data) pokemonAtual = {
+        id: data.id,
+        nome: data.nome,
+        imagem: data.imagem,
+        tipos: data.tipos
+      };
+    });
+
+    document.getElementById('add-team').addEventListener('click', () => {
+      if (!pokemonAtual) return;
+      if (addPokemonToTeam(pokemonAtual)) location.href = '12-meu-time-preenchido.html';
+      else alert('O time já está cheio ou este Pokémon já foi adicionado.');
+    });
+  </script>
 </body>
 
 </html>

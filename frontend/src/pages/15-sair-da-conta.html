@@ -709,11 +709,15 @@
         <p style="font-size:14px;color:#64748b;margin-top:6px;">Você realmente deseja sair do aplicativo?</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;">
           <a class="btn-outline" style="justify-content:center;" href="13-configuracoes.html">Não</a>
-          <a class="btn-primary" style="height:40px;" href="01-entrar.html">Sim</a>
+          <a id="logout-confirm" class="btn-primary" style="height:40px;" href="/01-entrar.html">Sim</a>
         </div>
       </div>
     </div>
   </main>
+  <script src="/script/app.js"></script>
+  <script>
+    document.getElementById('logout-confirm').addEventListener('click', logout);
+  </script>
 </div>
 </body>
 </html>

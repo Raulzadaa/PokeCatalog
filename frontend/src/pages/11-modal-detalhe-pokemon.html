@@ -739,11 +739,19 @@
           </div>
         </div>
         <div style="margin-top:20px;">
-          <button class="btn-primary" style="height:40px;padding:0 18px;" type="button">Adicionar ao time</button>
+          <button id="modal-add-team" class="btn-primary" style="height:40px;padding:0 18px;width:auto;" type="button">Adicionar ao time</button>
         </div>
       </div>
     </div>
   </main>
+  <script src="/script/app.js"></script>
+  <script>
+    document.getElementById('modal-add-team').addEventListener('click', () => {
+      const pokemon = { id: 1, nome: 'Bulbasaur', imagem: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png', tipos: ['Grama', 'Veneno'] };
+      if (addPokemonToTeam(pokemon)) location.href = '12-meu-time-preenchido.html';
+      else alert('O time já está cheio ou este Pokémon já foi adicionado.');
+    });
+  </script>
 </div>
 </body>
 </html>

@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, APIRouter, Request
-from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
 
 from functools import lru_cache
 from concurrent.futures import ThreadPoolExecutor
@@ -23,6 +24,21 @@ http = requests.Session()
 art = lambda i: f"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{i}.png"
 
 estado = {"pronto": False, "erro": False, "etapa": "Iniciando...", "feito": 0, "total": 0}
+
+
+class LoginPayload(BaseModel):
+    username: str
+    password: str
+
+
+class TeamPayload(BaseModel):
+    name: str = "Meu Time"
+    game: str = "firered"
+    pokemon: list = []
+
+
+TIMES_EM_CACHE = {}
+
 
 ROMANO = dict(i=1, ii=2, iii=3, iv=4, v=5, vi=6, vii=7, viii=8, ix=9)
 POKEBALL = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png"
@@ -194,13 +210,38 @@ async def get_pokemon_locations_moves(pokemon_name: str, game_name: str):
 async def get_pokemon_sprite(pokemon_name: str):
     return get_pokemon_sprite_info(pokemon_name)
 
+@app.get("/")
+async def inicio():
+    return RedirectResponse(url="/01-entrar.html")
+
+
+@app.post("/auth/login")
+def login(payload: LoginPayload):
+    if payload.username != "raul" or payload.password != "zada":
+        raise HTTPException(401, "Usuário ou senha inválidos")
+    return {"ok": True, "usuario": "raul"}
+
+
+@app.get("/teams/{usuario}")
+def obter_time(usuario: str):
+    return TIMES_EM_CACHE.get(usuario, {"name": "Meu Time", "game": "firered", "pokemon": []})
+
+
+@app.put("/teams/{usuario}")
+def salvar_time(usuario: str, time: TeamPayload):
+    TIMES_EM_CACHE[usuario] = time.model_dump()
+    return TIMES_EM_CACHE[usuario]
+
+
+@app.delete("/teams/{usuario}")
+def limpar_time(usuario: str):
+    TIMES_EM_CACHE[usuario] = {"name": "Meu Time", "game": "firered", "pokemon": []}
+    return TIMES_EM_CACHE[usuario]
+
+
 @app.get("/", response_class=HTMLResponse)
 async def get_pokemon_page(request: Request):
-    return templates.TemplateResponse(
-        request=request, 
-        name="index.html"
-        # context={"username": "Alex", "items": ["Apple", "Banana"]}
-    )
+    return RedirectResponse(url="/01-entrar.html")
 
 @lru_cache(maxsize=None)          # cache: cada URL só é pedida uma vez
 def get(url):
@@ -374,12 +415,20 @@ def startup():
 def status():
     return estado
 
+PAGINAS_PUBLICADAS = {
+    "01-entrar.html", "02-criar-conta.html", "03-escolha-seu-jogo.html",
+    "04-catalogo.html", "05-catalogo-dropdown.html", "06-detalhe-pokemon.html",
+    "07-meus-times.html", "08-meu-time-vazio.html", "09-modal-editar-time.html",
+    "10-modal-adicionar-pokemon.html", "11-modal-detalhe-pokemon.html",
+    "12-meu-time-preenchido.html", "13-configuracoes.html",
+    "14-modal-alterar-senha.html", "15-sair-da-conta.html", "index.html"
+}
+
 @app.get("/{template}", response_class=HTMLResponse)
 async def get_pokemon_pages(request: Request, template):
-    return templates.TemplateResponse(
-        request=request, 
-        name=template
-    )
+    if template not in PAGINAS_PUBLICADAS:
+        raise HTTPException(404, "Página não encontrada")
+    return templates.TemplateResponse(request=request, name=template)
 
 # Run the FastAPI application
 if __name__ == "__main__":

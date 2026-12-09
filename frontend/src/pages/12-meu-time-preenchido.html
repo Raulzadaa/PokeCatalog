@@ -707,26 +707,59 @@
       <div class="page-header">
         <div>
           <h1 class="page-title">Meu Time</h1>
-          <p class="page-subtitle">Pokémon FireRed</p>
+          <p id="team-game" class="page-subtitle"></p>
         </div>
-        <span class="mono" style="font-size:13px;color:#64748b;">1 de 6 Pokémon</span>
+        <span id="team-count" class="mono" style="font-size:13px;color:#64748b;"></span>
       </div>
-      <div class="team-slots">
-        <div class="card slot-filled">
-          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt="Bulbasaur" />
-          <div>
-            <strong style="font-size:16px;">Bulbasaur</strong>
-            <div style="margin-top:8px;display:flex;gap:6px;">
-              <span class="type-pill type-sm t-grama">Grama</span>
-              <span class="type-pill type-sm t-veneno">Veneno</span>
-            </div>
-          </div>
-        </div>
-        <div class="slot-empty"><span class="slot-plus">+</span><span>Adicionar Pokémon</span></div><div class="slot-empty"><span class="slot-plus">+</span><span>Adicionar Pokémon</span></div><div class="slot-empty"><span class="slot-plus">+</span><span>Adicionar Pokémon</span></div><div class="slot-empty"><span class="slot-plus">+</span><span>Adicionar Pokémon</span></div><div class="slot-empty"><span class="slot-plus">+</span><span>Adicionar Pokémon</span></div>
+      <div id="team-slots" class="team-slots"></div>
+      <div style="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <a class="btn-outline" style="justify-content:center;" href="04-catalogo.html">Adicionar Pokémon</a>
+        <button id="save-team" class="btn-primary" type="button">Salvar Time</button>
       </div>
-      <div style="margin-top:28px;">
-        <button class="btn-primary" style="width:100%;" type="button">Salvar Time</button>
-      </div>
+      <script src="/script/app.js"></script>
+      <script>
+        const team = currentTeam();
+        document.getElementById('team-game').textContent = team.game || 'Pokémon FireRed';
+        document.getElementById('team-count').textContent = `${team.pokemon.length} de 6 Pokémon`;
+
+        const slots = document.getElementById('team-slots');
+        for (let index = 0; index < 6; index++) {
+          const pokemon = team.pokemon[index];
+          if (pokemon) {
+            slots.insertAdjacentHTML('beforeend', `
+              <div class="card slot-filled">
+                <img src="${pokemon.imagem}" alt="${pokemon.nome}" />
+                <div>
+                  <strong style="font-size:16px;">${pokemon.nome}</strong>
+                  <div style="margin-top:8px;display:flex;gap:6px;">
+                    ${pokemon.tipos.map(type => `<span class="type-pill type-sm" data-slug>${type}</span>`).join('')}
+                  </div>
+                  <button class="btn-outline remove-pokemon" data-id="${pokemon.id}" style="margin-top:10px;height:36px;padding:0 10px;" type="button">Remover</button>
+                </div>
+              </div>`);
+            const chip = slots.lastElementChild.querySelector('[data-slug]');
+          } else {
+            slots.insertAdjacentHTML('beforeend', `<a class="slot-empty" href="04-catalogo.html" style="text-decoration:none;"><span class="slot-plus">+</span><span>Adicionar Pokémon</span></a>`);
+          }
+        }
+
+        [...slots.querySelectorAll('.remove-pokemon')].forEach(button => {
+          button.addEventListener('click', () => {
+            removePokemonFromTeam(button.dataset.id);
+            location.reload();
+          });
+        });
+
+        [...slots.querySelectorAll('.type-pill')].forEach(chip => {
+          const slugName = chip.textContent.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+          chip.classList.add('t-' + slugName);
+        });
+
+        document.getElementById('save-team').addEventListener('click', async () => {
+          saveTeam(team);
+          alert('Time salvo no cache com sucesso!');
+        });
+      </script>
     </div>
   </main>
 </div>

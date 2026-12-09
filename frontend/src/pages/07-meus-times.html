@@ -709,23 +709,36 @@
           <p class="page-subtitle">Selecione um time para começar</p>
         </div>
         <div class="toolbar">
-          <input class="search-input" style="width:240px;" type="text" placeholder="Buscar time..." />
-          <a class="btn-primary" style="padding:0 16px;height:42px;" href="08-meu-time-vazio.html">+ Novo Time</a>
+          <input id="team-search" class="search-input" style="width:240px;" type="text" placeholder="Buscar time..." />
+          <a class="btn-primary" style="padding:0 16px;height:42px;width:auto;" href="08-meu-time-vazio.html">+ Novo Time</a>
         </div>
       </div>
-      <p class="mono" style="text-align:right;font-size:12px;color:#64748b;margin-bottom:12px;">1 times</p>
-      <div class="card team-row">
-        <div style="display:flex;align-items:center;gap:18px;">
-          <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" width="64" height="64" alt="Bulbasaur" />
-          <div>
-            <h2 style="font-size:17px;font-weight:600;">Pokémon FireRed</h2>
-            <p style="font-size:13px;color:#64748b;margin-top:2px;">Pokémon FireRed · Kanto · Geração 3</p>
-          </div>
-        </div>
-        <div style="display:flex;gap:10px;align-items:center;">
-          <a class="btn-outline" href="12-meu-time-preenchido.html">Ver time</a>
-        </div>
-      </div>
+      <p id="team-count" class="mono" style="text-align:right;font-size:12px;color:#64748b;margin-bottom:12px;"></p>
+      <div id="teams-list"></div>
+      <script src="/script/app.js"></script>
+      <script>
+        const team = currentTeam();
+        const filterTeams = () => {
+          const query = document.getElementById('team-search').value.toLowerCase();
+          const name = team.name || 'Meu Time';
+          const visible = name.toLowerCase().includes(query);
+          document.getElementById('teams-list').style.display = visible ? 'block' : 'none';
+        };
+
+        document.getElementById('team-count').textContent = '1 time';
+        document.getElementById('teams-list').innerHTML = `
+          <div class="card team-row">
+            <div style="display:flex;align-items:center;gap:18px;">
+              <img src="${team.pokemon[0]?.imagem || 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png'}" width="64" height="64" alt="Time" />
+              <div>
+                <h2 style="font-size:17px;font-weight:600;">${team.name}</h2>
+                <p style="font-size:13px;color:#64748b;margin-top:2px;">${team.game} · ${team.pokemon.length} de 6 Pokémon</p>
+              </div>
+            </div>
+            <a class="btn-outline" href="${team.pokemon.length ? '12-meu-time-preenchido.html' : '08-meu-time-vazio.html'}">Ver time</a>
+          </div>`;
+        document.getElementById('team-search').addEventListener('input', filterTeams);
+      </script>
     </div>
   </main>
 </div>

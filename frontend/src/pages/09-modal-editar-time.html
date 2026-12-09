@@ -714,24 +714,36 @@
         <p style="font-size:13px;color:#64748b;margin-top:4px;">Altere o nome e a versão do jogo.</p>
         <div style="margin-top:18px;">
           <label class="field-label">Nome do time</label>
-          <input class="field-control" type="text" value="Meu Time" />
+          <input id="edit-team-name" class="field-control" type="text" value="Meu Time" />
         </div>
         <div style="margin-top:14px;">
           <label class="field-label">Versão do jogo</label>
-          <select class="field-control">
-            <option>Pokémon FireRed</option>
-            <option>Pokémon LeafGreen</option>
-            <option>Pokémon Ruby</option>
-            <option>Pokémon Sapphire</option>
+          <select id="edit-team-game" class="field-control">
+            <option value="firered">Pokémon FireRed</option>
+            <option value="leafgreen">Pokémon LeafGreen</option>
+            <option value="ruby">Pokémon Ruby</option>
+            <option value="sapphire">Pokémon Sapphire</option>
           </select>
         </div>
         <div style="margin-top:22px;display:flex;justify-content:flex-end;gap:10px;">
-          <button class="btn-outline" type="button">Cancelar</button>
-          <button class="btn-primary" style="height:40px;padding:0 18px;" type="button">Salvar</button>
+          <a class="btn-outline" href="12-meu-time-preenchido.html">Cancelar</a>
+          <button id="save-team-edit" class="btn-primary" style="height:40px;padding:0 18px;width:auto;" type="button">Salvar</button>
         </div>
       </div>
     </div>
   </main>
+  <script src="/script/app.js"></script>
+  <script>
+    const team = currentTeam();
+    document.getElementById('edit-team-name').value = team.name;
+    document.getElementById('edit-team-game').value = team.game;
+    document.getElementById('save-team-edit').addEventListener('click', () => {
+      team.name = document.getElementById('edit-team-name').value.trim() || 'Meu Time';
+      team.game = document.getElementById('edit-team-game').value;
+      saveTeam(team);
+      location.href = '12-meu-time-preenchido.html';
+    });
+  </script>
 </div>
 </body>
 </html>

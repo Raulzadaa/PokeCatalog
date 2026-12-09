@@ -733,66 +733,52 @@
           <span class="mono" style="font-size:12px;color:#64748b;">178 Pokémon</span>
         </div>
         
-  <div class="catalog-strip">
-    <div class="card poke-card">
-      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt="Bulbasaur" />
-      <div>
-        <div class="poke-num mono">Nº 001</div>
-        <div class="poke-name font-display">Bulbasaur</div>
-        <div class="poke-lv mono">Nv. 1</div>
-        <div class="poke-types"><span class="type-pill type-sm t-grama">Grama</span></div>
-      </div>
-    </div>
-    <div class="card poke-card">
-      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/2.png" alt="Ivysaur" />
-      <div>
-        <div class="poke-num mono">Nº 002</div>
-        <div class="poke-name font-display">Ivysaur</div>
-        <div class="poke-lv mono">Nv. 2</div>
-        <div class="poke-types"><span class="type-pill type-sm t-grama">Grama</span></div>
-      </div>
-    </div>
-    <div class="card poke-card">
-      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png" alt="Venusaur" />
-      <div>
-        <div class="poke-num mono">Nº 003</div>
-        <div class="poke-name font-display">Venusaur</div>
-        <div class="poke-lv mono">Nv. 3</div>
-        <div class="poke-types"><span class="type-pill type-sm t-grama">Grama</span></div>
-      </div>
-    </div>
-    <div class="card poke-card">
-      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png" alt="Charmander" />
-      <div>
-        <div class="poke-num mono">Nº 004</div>
-        <div class="poke-name font-display">Charmander</div>
-        <div class="poke-lv mono">Nv. 4</div>
-        <div class="poke-types"><span class="type-pill type-sm t-fogo">Fogo</span></div>
-      </div>
-    </div>
-    <div class="card poke-card">
-      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/5.png" alt="Charmeleon" />
-      <div>
-        <div class="poke-num mono">Nº 005</div>
-        <div class="poke-name font-display">Charmeleon</div>
-        <div class="poke-lv mono">Nv. 5</div>
-        <div class="poke-types"><span class="type-pill type-sm t-fogo">Fogo</span></div>
-      </div>
-    </div>
-    <div class="card poke-card">
-      <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png" alt="Charizard" />
-      <div>
-        <div class="poke-num mono">Nº 006</div>
-        <div class="poke-name font-display">Charizard</div>
-        <div class="poke-lv mono">Nv. 6</div>
-        <div class="poke-types"><span class="type-pill type-sm t-fogo">Fogo</span></div>
-      </div>
-    </div>
+  <div id="add-catalog" class="catalog-strip" data-list="pokemons">
+    <template>
+      <button class="card poke-card add-pokemon-card" type="button" style="text-align:left;cursor:pointer">
+        <img data-attr="src:imagem;alt:nome" />
+        <div>
+          <div class="poke-num mono">Nº <span data-bind="id" data-fmt="num"></span></div>
+          <div class="poke-name font-display" data-bind="nome"></div>
+          <div class="poke-types" data-list="tipos">
+            <template><span class="type-pill type-sm" data-bind="_" data-slug-class="t-"></span></template>
+          </div>
+        </div>
+      </button>
+    </template>
   </div>
 
       </div>
     </div>
   </main>
+  <script src="/script/app.js"></script>
+  <script>
+    const jogo = localStorage.jogo || 'firered';
+    let tipo = '';
+    let timer;
+    const carregar = () => load(`/jogos/${jogo}/pokemons?busca=${encodeURIComponent(document.querySelector('.search-input').value)}&tipo=${encodeURIComponent(tipo)}`, document.getElementById('add-catalog').parentElement);
+
+    document.querySelector('.search-input').addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(carregar, 300);
+    });
+    carregar();
+    document.getElementById('add-catalog').addEventListener('click', async event => {
+      const card = event.target.closest('.add-pokemon-card');
+      if (!card) return;
+      const nome = card.querySelector('.poke-name').textContent;
+      const idText = card.querySelector('.poke-num').textContent.replace(/[^0-9]/g, '');
+      const tipos = [...card.querySelectorAll('.poke-types .type-pill')].map(element => element.textContent);
+      const pokemon = {
+        id: Number(idText),
+        nome,
+        imagem: card.querySelector('img').getAttribute('src'),
+        tipos
+      };
+      if (addPokemonToTeam(pokemon)) location.href = '12-meu-time-preenchido.html';
+      else alert('O time já está cheio ou este Pokémon já foi adicionado.');
+    });
+  </script>
 </div>
 </body>
 </html>

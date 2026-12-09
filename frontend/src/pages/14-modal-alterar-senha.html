@@ -722,12 +722,25 @@
           <input type="checkbox" /> Mostrar senhas
         </label>
         <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;">
-          <button class="btn-outline" type="button">Cancelar</button>
-          <button class="btn-primary" style="height:40px;padding:0 18px;" type="button">Salvar nova senha</button>
+          <a class="btn-outline" href="13-configuracoes.html">Cancelar</a>
+          <button id="save-password" class="btn-primary" style="height:40px;padding:0 18px;width:auto;" type="button">Salvar nova senha</button>
         </div>
       </div>
     </div>
   </main>
+  <script src="/script/app.js"></script>
+  <script>
+    const passwordFields = [...document.querySelectorAll('input[type="password"]')];
+    document.querySelector('input[type="checkbox"]').addEventListener('change', event => {
+      passwordFields.forEach(field => field.type = event.target.checked ? 'text' : 'password');
+    });
+    document.getElementById('save-password').addEventListener('click', () => {
+      if (passwordFields[1].value !== passwordFields[2].value) return alert('As novas senhas não coincidem.');
+      if (passwordFields[0].value !== 'zada') return alert('Senha atual incorreta.');
+      alert('Senha atualizada para esta sessão. Para produção, será necessário um banco de dados.');
+      location.href = '13-configuracoes.html';
+    });
+  </script>
 </div>
 </body>
 </html>

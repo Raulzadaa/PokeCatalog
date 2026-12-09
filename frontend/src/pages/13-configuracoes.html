@@ -755,6 +755,13 @@
       </div>
     </div>
   </main>
+  <script src="/script/app.js"></script>
+  <script>
+    const savedUser = JSON.parse(localStorage.getItem('pokecatalog.user') || '{"username":"raul","email":"raul@pokecatalog.com"}');
+    document.querySelector('input[type="text"]').value = savedUser.username;
+    document.querySelector('input[type="email"]').value = savedUser.email;
+    document.querySelector('.user-pill span:last-child').textContent = savedUser.username;
+  </script>
 </div>
 </body>
 </html>
