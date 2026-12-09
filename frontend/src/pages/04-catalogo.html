@@ -479,6 +479,34 @@
       background: #f97316;
     }
 
+    .t-lutador {
+      background: #f93016;
+    }
+
+    .t-gelo {
+      background: #90d3d1;
+    }
+
+    .t-lutador {
+      background: #f93016;
+    }
+
+    .t-pedra {
+      background: #b6a136;
+    }
+
+    .t-aco {
+      background: #9eb7b8;
+    }
+
+    .t-voador {
+      background: #a890f0;
+    }
+
+    .t-sombrio {
+      background: #705848;
+    }
+
     .t-grama {
       background: #3bbd4b;
     }
@@ -812,6 +840,11 @@
         grid-template-columns: 1fr;
       }
 
+      .catalog-strip {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+
       .auth-left {
         display: none;
       }
@@ -865,25 +898,10 @@
           </button>
         </div>
 
-        <div class="filter-row">
-          <span class="type-pill t-todos">Todos</span>
-          <span class="type-pill t-fogo">Fogo</span>
-          <span class="type-pill t-grama">Grama</span>
-          <span class="type-pill t-agua">Água</span>
-          <span class="type-pill t-eletrico">Elétrico</span>
-          <span class="type-pill t-normal">Normal</span>
-          <span class="type-pill t-inseto">Inseto</span>
-          <span class="type-pill t-fada">Fada</span>
-          <span class="type-pill t-dragao">Dragão</span>
-          <span class="type-pill t-psiquico">Psíquico</span>
-          <span class="type-pill t-fantasma">Fantasma</span>
-          <span class="type-pill t-chao">Chão</span>
-        </div>
-
         <h1 class="page-title" data-bind="jogo.nome"></h1>
         <span class="mono"><span data-bind="total"></span> Pokémon</span>
 
-        <div class="filter-row">
+        <div class="filter-row" id="filtros">
           <span class="type-pill t-todos" data-tipo="">Todos</span>
           <span data-list="tipos" style="display:contents">
             <template><span class="type-pill" data-bind="_" data-slug-class="t-"></span></template>
@@ -898,7 +916,7 @@
               <div>
                 <div class="poke-num mono">Nº <span data-bind="id" data-fmt="num"></span></div>
                 <div class="poke-name font-display" data-bind="nome"></div>
-                <div class="poke-lv mono" data-bind="nivel" data-fmt="nvcurto"></div>
+
                 <div class="poke-types" data-list="tipos">
                   <template><span class="type-pill type-sm" data-bind="_" data-slug-class="t-"></span></template>
                 </div>
@@ -906,14 +924,14 @@
             </a>
           </template>
         </div>
-        <script src="/static/app.js"></script>
+        <script src="/script/app.js"></script>
         <script>
           const jogo = PARAM('jogo') || localStorage.jogo || 'firered';
           localStorage.jogo = jogo;
           let tipo = '', timer;
           const carregar = () => load(`/jogos/${jogo}/pokemons?busca=${encodeURIComponent(document.getElementById('busca').value)}&tipo=${encodeURIComponent(tipo)}`);
 
-          document.querySelector('.filter-row').onclick = e => {
+          document.getElementById('filtros').onclick = e => {
             const p = e.target.closest('.type-pill'); if (!p) return;
             tipo = p.dataset.tipo ?? p.textContent; carregar();
           };
